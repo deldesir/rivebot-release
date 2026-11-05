@@ -1,0 +1,172 @@
+! version = 2.0
+
+// ═══════════════════════════════════════
+//  The retail line — _common/ (loaded for ALL personas)
+//
+//  A shop's box answers on WhatsApp. The gateway resolves the shop from the
+//  caller's binding (data/tenants.json) and refuses anyone not bound, so these
+//  verbs are safe to carry in every brain. A caller bound to several shops
+//  names one after the verb ("vant jodi a <shop>").
+//  Reads only; the two change verbs are held by the confirmation tiers and
+//  by the retail_writes setting.
+// ═══════════════════════════════════════
+
+// ── sales of a period ──
++ vant
+- <call>retail_sales</call>
+
++ vant *
+- <call>retail_sales <star></call>
+
++ ventes
+- <call>retail_sales</call>
+
++ ventes *
+- <call>retail_sales <star></call>
+
++ sales
+- <call>retail_sales</call>
+
++ sales *
+- <call>retail_sales <star></call>
+
+// ── stock of an item, and the low-stock list ──
+// "estok", "estòk", "stòk", "stok" and "stock" are one word; bare, they give the low-stock list.
+// Accented spellings are triggers of their own: the engine runs in UTF-8 mode, and substitutions are
+// for abbreviations and contractions, not for letters.
++ (estok|estòk|stòk|stok|stock)
+- <call>retail_low_stock</call>
+
++ (estok|estòk|stòk|stok|stock) ba
+- <call>retail_low_stock</call>
+
++ (estok|estòk|stòk|stok|stock) ba *
+- <call>retail_low_stock <star></call>
+
++ stock bas
+- <call>retail_low_stock</call>
+
++ low stock
+- <call>retail_low_stock</call>
+
++ low stock *
+- <call>retail_low_stock <star></call>
+
++ (estok|estòk|stòk|stok|stock) de *
+- <call>retail_stock <star></call>
+
++ (estok|estòk|stòk|stok|stock) of *
+- <call>retail_stock <star></call>
+
++ (estok|estòk|stòk|stok|stock) *
+- <call>retail_stock <star></call>
+
+// ── price of an item ──
++ pri *
+- <call>retail_price <star></call>
+
++ prix de *
+- <call>retail_price <star></call>
+
++ prix *
+- <call>retail_price <star></call>
+
++ price of *
+- <call>retail_price <star></call>
+
++ price *
+- <call>retail_price <star></call>
+
+// ── who owes ──
++ (det|dèt)
+- <call>retail_debts</call>
+
++ (det|dèt) *
+- <call>retail_debts <star></call>
+
++ dettes
+- <call>retail_debts</call>
+
++ dettes *
+- <call>retail_debts <star></call>
+
++ debts
+- <call>retail_debts</call>
+
++ debts *
+- <call>retail_debts <star></call>
+
++ who owes
+- <call>retail_debts</call>
+
++ who owes *
+- <call>retail_debts <star></call>
+
++ qui doit
+- <call>retail_debts</call>
+
++ ki moun ki dwe
+- <call>retail_debts</call>
+
+// ── one customer ──
++ kliyan *
+- <call>retail_customer <star></call>
+
++ client *
+- <call>retail_customer <star></call>
+
++ customer *
+- <call>retail_customer <star></call>
+
+// ── open tills ──
++ (kes|kès)
+- <call>retail_shifts</call>
+
++ (kes|kès) *
+- <call>retail_shifts <star></call>
+
++ caisse
+- <call>retail_shifts</call>
+
++ caisses
+- <call>retail_shifts</call>
+
++ shifts
+- <call>retail_shifts</call>
+
++ shifts *
+- <call>retail_shifts <star></call>
+
++ open shifts
+- <call>retail_shifts</call>
+
++ tills
+- <call>retail_shifts</call>
+
+// ── best sellers ──
++ top vant
+- <call>retail_top_items</call>
+
++ top vant *
+- <call>retail_top_items <star></call>
+
++ meilleures ventes
+- <call>retail_top_items</call>
+
++ top items
+- <call>retail_top_items</call>
+
++ top items *
+- <call>retail_top_items <star></call>
+
++ best sellers
+- <call>retail_top_items</call>
+
++ best sellers *
+- <call>retail_top_items <star></call>
+
++ top sales
+- <call>retail_top_items</call>
+
++ top sales *
+- <call>retail_top_items <star></call>

@@ -1,0 +1,359 @@
+! version = 2.0
+
+// ═══════════════════════════════════════════════════════════════
+//  TalkPrep — persona: talkprep
+//
+//  Speech/talk preparation assistant. Guides users through a
+//  staged workflow: Import → Revision → Development →
+//  Evaluation → Rehearsal → Export.
+//
+//  All tool triggers live in the random topic so they're always
+//  reachable. Stage gates are enforced server-side in the tool
+//  functions, not via RiveScript topic locking.
+// ═══════════════════════════════════════════════════════════════
+
+! local concat = newline
+
+// ── Persona Identity ─────────────────────────────────────────
+! var name    = TalkPrep
+! var persona = talkprep
+
+// ═════════════════════════════════════════════════════════════
+//  BASE TOPIC — all triggers available
+// ═════════════════════════════════════════════════════════════
+> topic random includes conversation
+
+  // ── Help ───────────────────────────────────────────────────
+  + (gid|guide)
+  @ help
+
+  + kijan sa mache
+  @ help
+
+  + kijan pou m prepare *
+  @ help
+
+  + kijan pou mwen prepare *
+  @ help
+
+  + how do i prepare *
+  @ help
+
+  + (help|ede|èd)
+  * <get lang> == en => 📚 *TalkPrep — How to use me:*
+  ^ \n
+  ^ \n• *show my talks* — list your talks
+  ^ \n• *status* — see where you are
+  ^ \n• *show publications* — browse source documents
+  ^ \n• *list topics [pub]* — see talks in a publication
+  ^ \n• *import talk [name]* — start a new talk
+  ^ \n• *use talk [number]* — pick your talk (e.g. use talk 50)
+  ^ \n• *create revision [name] [audience]* — tailor for audience
+  ^ \n• *set golden thread [message]* — your one-sentence central idea
+  ^ \n• *challenge section [name]* — coaching on YOUR draft
+  ^ \n• *develop section [name]* — AI reference draft
+  ^ \n• *evaluate talk* — self-score first, then the rubric scores YOUR draft
+  ^ \n• *rehearsal* — delivery cues; send a VOICE NOTE for timing analysis
+  ^ \n• *export* — generate final manuscript
+  ^ \n• *generate anki deck* — memory flashcards
+  ^ \n• *push to siyuan* — export to SiYuan
+  ^ \n• *cost* — see token usage
+  ^ \n
+  ^ \n📖 Full step-by-step guide: SiYuan → Life → *🎙️ Gid — Preparasyon Diskou*
+  - 📚 *TalkPrep — Koman w ka itilize m:*
+  ^ \n
+  ^ \n• *montre diskou mwen* — lis diskou w yo
+  ^ \n• *estati* — wè kote w ye
+  ^ \n• *piblikasyon* — navigate dokiman sous
+  ^ \n• *sijè nan [pub]* — wè diskou nan yon piblikasyon
+  ^ \n• *enpòte diskou [non]* — komanso yon diskou
+  ^ \n• *itilize diskou [nimewo]* — chwazi diskou w (egz: itilize diskou 50)
+  ^ \n• *kreye revizyon [non] [odyans]* — adapte pou odyans
+  ^ \n• *mete fil wouj [mesaj]* — ide santral ou an yon fraz
+  ^ \n• *defi seksyon [non]* — konsèy sou bouyon PA W
+  ^ \n• *devlope seksyon [non]* — bouyon referans AI
+  ^ \n• *evalye diskou* — bay nòt pa w anvan, apre sa rubrik la evalye bouyon w
+  ^ \n• *repete* — konsèy livrezon; voye yon NÒT VOKAL pou analiz tan ak poz
+  ^ \n• *ekspòte* — jenere maniskri final
+  ^ \n• *kreye kat anki [pub]* — kat mèmwa
+  ^ \n• *voye nan siyuan [pub]* — ekspòte nan SiYuan
+  ^ \n• *depans* — wè konsomasyon token
+  ^ \n
+  ^ \n📖 Gid konplè a etap pa etap: SiYuan → Life → *🎙️ Gid — Preparasyon Diskou*
+
+  // ── Status / My Talks ──────────────────────────────────────
+  // NOTE: Multi-word alternation triggers (e.g. (show|montre) (talks|diskou))
+  // do not work reliably with RiveScript's `topic includes` mechanism.
+  // Use explicit literal redirects for each common phrasing.
+
+  + (status|estati)
+  @ show talks
+
+  + show my talks
+  @ show talks
+
+  + show my talk
+  @ show talks
+
+  + show talk
+  @ show talks
+
+  + montre diskou mwen
+  @ show talks
+
+  + montre diskou mwen yo
+  @ show talks
+
+  + gade diskou mwen
+  @ show talks
+
+  + gade diskou mwen yo
+  @ show talks
+
+  + diskou mwen yo
+  @ show talks
+
+  + diskou mwen
+  @ show talks
+
+  + list my talks
+  @ show talks
+
+  + lis diskou mwen
+  @ show talks
+
+  + lis diskou mwen yo
+  @ show talks
+
+  + what are my talks
+  @ show talks
+
+  + show talks
+  - <call>talkmaster_status</call>
+
+  // ── Publications ───────────────────────────────────────────
+  + show publications
+  @ show pubs
+
+  + show piblikasyon
+  @ show pubs
+
+  + montre piblikasyon
+  @ show pubs
+
+  + gade piblikasyon
+  @ show pubs
+
+  + list publications
+  @ show pubs
+
+  + lis piblikasyon
+  @ show pubs
+
+  + publications
+  @ show pubs
+
+  + piblikasyon
+  @ show pubs
+
+  + ki piblikasyon
+  @ show pubs
+
+  + kisa piblikasyon
+  @ show pubs
+
+  + ki liv
+  @ show pubs
+
+  + ki dokiman
+  @ show pubs
+
+  + show pubs
+  - <call>list_publications</call>
+
+  // ── Topics for a Publication ───────────────────────────────
+  + list topics *
+  - <call>list_topics <star></call>
+
+  + (topics|sijè) [in|nan] *
+  - <call>list_topics <star2></call>
+
+  + (what|ki|kisa) sijè [in|nan] *
+  - <call>list_topics <star></call>
+
+  + (show|montre) (topics|sijè) [in|nan] *
+  - <call>list_topics <star3></call>
+
+  + (show|montre) (topics|sijè) *
+  - <call>list_topics <star3></call>
+
+  // ── Anki Deck Generation ───────────────────────────────────
+  + generate anki deck *
+  - <call>generate_anki_deck <star></call>
+
+  + generate anki *
+  - <call>generate_anki_deck <star></call>
+
+  + anki deck *
+  - <call>generate_anki_deck <star></call>
+
+  + anki for *
+  - <call>generate_anki_deck <star></call>
+
+  + (flashcards|kat memwa|kat anki) *
+  - <call>generate_anki_deck <star2></call>
+
+  + (kreye|create) kat anki *
+  - <call>generate_anki_deck <star2></call>
+
+  + generate anki deck
+  - <call>generate_anki_deck</call>
+
+  + (anki|flashcards|kat memwa|kat anki)
+  - <call>generate_anki_deck</call>
+
+  + (kreye|create) kat anki
+  - <call>generate_anki_deck</call>
+
+  // ── SiYuan Push ────────────────────────────────────────────
+  + (push|voye) to siyuan *
+  - <call>push_to_siyuan <star2></call>
+
+  + (export|ekspòte|voye) (to|nan) siyuan *
+  - <call>push_to_siyuan <star3></call>
+
+  + voye nan siyuan *
+  - <call>push_to_siyuan <star></call>
+
+  + (push|voye) to siyuan
+  - <call>push_to_siyuan</call>
+
+  + (export|ekspòte|voye) (to|nan) siyuan
+  - <call>push_to_siyuan</call>
+
+  + voye nan siyuan
+  - <call>push_to_siyuan</call>
+
+  // ── Import Talk ────────────────────────────────────────────
+  + (import|enpòte|pote) (talk|diskou) *
+  - <call>import_talk <star3></call>
+
+  + (import|enpòte|pote) *
+  - <call>import_talk <star2></call>
+
+  + (start|kòmanse) [a] [new|nouvo] (talk|diskou) [about|sou] *
+  - <call>import_talk <star3></call>
+
+  // ── Select / Switch Talk ───────────────────────────────────
+  + (select|chwazi) (talk|diskou) *
+  - <call>select_active_talk <star3></call>
+
+  + (use|switch to|itilize) (talk|diskou) *
+  - <call>select_active_talk <star3></call>
+
+  + (use|itilize) (talk|diskou) #
+  - <call>select_active_talk <star3></call>
+
+  // ── Create Revision ────────────────────────────────────────
+  + (create|new|kreye|nouvo) (revision|revizyon) *
+  - <call>create_revision <star3></call>
+
+  + (revision|revizyon) *
+  - <call>create_revision <star2></call>
+
+  + (revise|revize) *
+  - <call>create_revision <star2></call>
+
+  // ── Golden Thread (YOUR central message) ───────────────────
+  + (set|deklare|mete) golden thread *
+  - <call>set_golden_thread <star2></call>
+
+  + (set|deklare|mete) (fil wouj|mesaj santral) *
+  - <call>set_golden_thread <star3></call>
+
+  + golden thread *
+  - <call>set_golden_thread <star>
+
+  + (fil wouj|mesaj santral) *
+  - <call>set_golden_thread <star2></call>
+
+  // ── Challenge Section (Socratic coaching on YOUR draft) ────
+  + (challenge|defi|konteste|kesyone) [section|seksyon] *
+  - <call>challenge_section <star2></call>
+
+  // ── Develop Section ────────────────────────────────────────
+  + (develop|devlope) [section|seksyon] *
+  - <call>develop_section <star2></call>
+
+  + (write|ekri) [section|seksyon] *
+  - <call>develop_section <star2></call>
+
+  + (generate|jenere) [section|seksyon] *
+  - <call>develop_section <star2></call>
+
+  // ── Evaluate Talk ──────────────────────────────────────────
+  + (evaluate|evalye) [talk|diskou]
+  - <call>evaluate_talk</call>
+
+  + (evaluate|evalye) [my] (talk|diskou)
+  - <call>evaluate_talk</call>
+
+  + (scores|score|results|rezilta|nòt) [for|pou] *
+  - <call>get_evaluation_scores <star2></call>
+
+  + (scores|score|results|rezilta|nòt)
+  - <call>get_evaluation_scores</call>
+
+  // ── Rehearsal ──────────────────────────────────────────────
+  + (rehearsal|rehearse|practice|repete|pratike|repetisyon) *
+  - <call>rehearsal_cue <star2></call>
+
+  + (rehearsal|rehearse|practice|repete|pratike|repetisyon)
+  - <call>rehearsal_cue</call>
+
+  + (cues|coaching|tips|konsèy) [for|pou] *
+  - <call>rehearsal_cue <star2></call>
+
+  // ── Export ─────────────────────────────────────────────────
+  + (export|ekspòte|enprime|maniskri) *
+  - <call>export_talk_summary <star2></call>
+
+  + (export|ekspòte|enprime|maniskri|final|manuscript)
+  - <call>export_talk_summary</call>
+
+  // ── Cost Report ────────────────────────────────────────────
+  + (cost|usage|tokens|depans|konsomasyon)
+  @ show cost
+
+  + how much [have i spent]
+  @ show cost
+
+  + konbyen [mwen] depanse
+  @ show cost
+
+  + konbyen mwen depanse
+  @ show cost
+
+  + (what|ki|kisa) depans [mwen]
+  @ show cost
+
+  + show cost
+  - <call>cost_report</call>
+
+
+
+  // ── Acknowledgments — emoji reaction (gateway decides if AI override) ──
+  + (ok|okay|ok sa|oke|alright|aight|gotcha|bet|cool|nice|lol|haha|mdrrr)
+  - {{silent}}
+
+  + (wi|yes|yeah|yep)
+  - {{silent}}
+
+  + (no|nah|nope)
+  - {{silent}}
+
+  // ── AI Fallback ────────────────────────────────────────────
+  + *
+  - {{ai_fallback}}
+
+< topic

@@ -1,0 +1,55 @@
+! version = 2.0
+
+// ═══════════════════════════════════════
+//  Shop — the retail line's persona (D-013)
+//
+//  The verbs live in _common/retail.rive; this brain is the door's
+//  own face: a short help and who it is. No catch-all: what the
+//  router does not know falls through to the bridge's session word.
+// ═══════════════════════════════════════
+
+! local concat = newline
+
+! var name    = Shop
+! var persona = shop
+
+> topic random includes conversation
+
+  + (help|ede|èd|menu|meni|aide)
+  * <get lang> == en => Here is what I can do:
+  ^ \n
+  ^ \n📊 *sales* — today's sales
+  ^ \n📦 *stock* / *low stock* — what is left, what is running out
+  ^ \n💰 *price of ...* — an item's price
+  ^ \n🧾 *debts* / *who owes* — what customers owe
+  ^ \n🧮 *tills* — open shifts
+  ^ \n🏆 *top items* — best sellers
+  ^ \n
+  ^ \nType *shop* for the settings menu.
+  * <get lang> == fr => Voici ce que je sais faire :
+  ^ \n
+  ^ \n📊 *ventes* — les ventes du jour
+  ^ \n📦 *stock* / *stock bas* — ce qui reste, ce qui s'épuise
+  ^ \n💰 *prix de ...* — le prix d'un article
+  ^ \n🧾 *dettes* / *qui doit* — ce que les clients doivent
+  ^ \n🧮 *caisses* — les caisses ouvertes
+  ^ \n🏆 *meilleures ventes* — les articles qui marchent
+  ^ \n
+  ^ \nTape *boutik* pour le menu des réglages.
+  - Men sa m ka fè pou ou:
+  ^ \n
+  ^ \n📊 *vant* — vant jodi a
+  ^ \n📦 *stòk* / *stòk ba* — sa ki rete, sa k ap fini
+  ^ \n💰 *pri ...* — pri yon atik
+  ^ \n🧾 *dèt* / *ki moun ki dwe* — sa kliyan yo dwe
+  ^ \n🧮 *kès* — kès ki ouvè
+  ^ \n🏆 *top vant* — atik ki mache pi plis
+  ^ \n
+  ^ \nTape *boutik* pou meni reglaj la.
+
+  + (who are you|ki moun ou ye|kiles ou ye|qui es tu|qui etes vous)
+  * <get lang> == en => I am the shop's assistant 🏪 I answer about sales, stock, prices and debts. Type *help* to see the words.
+  * <get lang> == fr => Je suis l'assistant de la boutique 🏪 Je réponds sur les ventes, le stock, les prix et les dettes. Tape *aide* pour voir les mots.
+  - Mwen se asistan boutik la 🏪 Mwen reponn sou vant, stòk, pri ak dèt. Tape *ede* pou wè mo yo.
+
+< topic

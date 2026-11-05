@@ -1,0 +1,16 @@
+.venv/
+__pycache__/
+*.pyc
+*.pyo
+*.egg-info/
+*.log
+*.pid
+.env
+dist/
+build/
+data/brains/.userstate/
+
+# Runtime databases
+*.db
+*.db-shm
+*.db-wal
