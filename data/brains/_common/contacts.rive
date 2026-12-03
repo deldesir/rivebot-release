@@ -50,6 +50,23 @@
 + close ticket *
 - <call>macro_ict_close <star></call>
 
+// Operator only: prepaid-credit requests from the directory line. "credit" lists
+// the ones waiting; "credit 41" approves; "credit non 41 déjà servi" refuses with
+// a reason the requester reads. Gated twice, like ferme: ADMIN_MACROS here and the
+// gateway's operator-only `config` toolset.
++ credit
+- <call>macro_ict_credit</call>
++ credit *
+- <call>macro_ict_credit <star></call>
++ crédit
+- <call>macro_ict_credit</call>
++ crédit *
+- <call>macro_ict_credit <star></call>
++ kredi
+- <call>macro_ict_credit</call>
++ kredi *
+- <call>macro_ict_credit <star></call>
+
 // Operator only: data-quality report on the directory, by email.
 + check contacts
 - <call>macro_contact_check</call>

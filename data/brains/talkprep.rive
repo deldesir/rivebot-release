@@ -3,13 +3,14 @@
 // ═══════════════════════════════════════════════════════════════
 //  TalkPrep — persona: talkprep
 //
-//  Speech/talk preparation assistant. Guides users through a
-//  staged workflow: Import → Revision → Development →
-//  Evaluation → Rehearsal → Export.
+//  The talk-preparation loop, every verb reachable at any time; the
+//  gates (the one line before a challenge, a draft before a challenge,
+//  an answered round before the model text, the speaker's own score
+//  before the evaluation, a real rehearsal before the export, the
+//  Sunday before the debrief) are kept by the tools, never by topics.
 //
-//  All tool triggers live in the random topic so they're always
-//  reachable. Stage gates are enforced server-side in the tool
-//  functions, not via RiveScript topic locking.
+//  What a person types loses its periods and colons before it matches,
+//  so a sub-criterion is written 8-45 and a rating 8=4 in chat.
 // ═══════════════════════════════════════════════════════════════
 
 ! local concat = newline
@@ -39,47 +40,44 @@
   + how do i prepare *
   @ help
 
+  // The recordings line in both helps: a voice note is kept as a take (the gateway's recordings
+  // commands answer rekòdman / koute; this brain only names them). The Kreyòl words of that
+  // line are a draft for the owner's reading.
   + (help|ede|èd)
-  * <get lang> == en => 📚 *TalkPrep — How to use me:*
-  ^ \n
-  ^ \n• *show my talks* — list your talks
-  ^ \n• *status* — see where you are
-  ^ \n• *show publications* — browse source documents
-  ^ \n• *list topics [pub]* — see talks in a publication
-  ^ \n• *import talk [name]* — start a new talk
-  ^ \n• *use talk [number]* — pick your talk (e.g. use talk 50)
-  ^ \n• *create revision [name] [audience]* — tailor for audience
-  ^ \n• *set golden thread [message]* — your one-sentence central idea
-  ^ \n• *challenge section [name]* — coaching on YOUR draft
-  ^ \n• *develop section [name]* — AI reference draft
-  ^ \n• *evaluate talk* — self-score first, then the rubric scores YOUR draft
-  ^ \n• *rehearsal* — delivery cues; send a VOICE NOTE for timing analysis
-  ^ \n• *export* — generate final manuscript
-  ^ \n• *generate anki deck* — memory flashcards
-  ^ \n• *push to siyuan* — export to SiYuan
-  ^ \n• *cost* — see token usage
-  ^ \n
-  ^ \n📖 Full step-by-step guide: SiYuan → Life → *🎙️ Gid — Preparasyon Diskou*
-  - 📚 *TalkPrep — Koman w ka itilize m:*
-  ^ \n
-  ^ \n• *montre diskou mwen* — lis diskou w yo
-  ^ \n• *estati* — wè kote w ye
-  ^ \n• *piblikasyon* — navigate dokiman sous
-  ^ \n• *sijè nan [pub]* — wè diskou nan yon piblikasyon
-  ^ \n• *enpòte diskou [non]* — komanso yon diskou
-  ^ \n• *itilize diskou [nimewo]* — chwazi diskou w (egz: itilize diskou 50)
-  ^ \n• *kreye revizyon [non] [odyans]* — adapte pou odyans
-  ^ \n• *mete fil wouj [mesaj]* — ide santral ou an yon fraz
-  ^ \n• *defi seksyon [non]* — konsèy sou bouyon PA W
-  ^ \n• *devlope seksyon [non]* — bouyon referans AI
-  ^ \n• *evalye diskou* — bay nòt pa w anvan, apre sa rubrik la evalye bouyon w
-  ^ \n• *repete* — konsèy livrezon; voye yon NÒT VOKAL pou analiz tan ak poz
-  ^ \n• *ekspòte* — jenere maniskri final
-  ^ \n• *kreye kat anki [pub]* — kat mèmwa
-  ^ \n• *voye nan siyuan [pub]* — ekspòte nan SiYuan
-  ^ \n• *depans* — wè konsomasyon token
-  ^ \n
-  ^ \n📖 Gid konplè a etap pa etap: SiYuan → Life → *🎙️ Gid — Preparasyon Diskou*
+  * <get lang> == en => 📚 *TalkPrep — the loop, in order:*
+  ^ \n• *prepare talk 75 for 2026-12-27* — start a talk for its Sunday
+  ^ • *use talk 75* — the talk you work on
+  ^ • *set golden thread …* — your central message in one sentence, your words
+  ^ • *set focus 8 12* — one or two study points to work on (8-45 for a sub-criterion)
+  ^ • write your draft in SiYuan, or *draft section 1 …* from here
+  ^ • *challenge section 1* — the coach questions YOUR words; it never writes them
+  ^ • *answer 2 …* — your written answer to the second open question
+  ^ • *evaluate talk* — the brochure's twenty study points, and what to work on; no score
+  ^ • *scores* — what the latest evaluation found, study point by study point
+  ^ • *rehearsal* — cues; then send a VOICE NOTE: it is kept as a take of the part you work on (*recordings* lists them, *play part 2* plays one back); after a full run, *run yes no*: did you look up more than down, did each part start at its minute
+  ^ • *export* — your manuscript, after a real rehearsal
+  ^ • *model section 1* — the model text, last, after an answered round
+  ^ • *debrief what worked | what did not | the one thing* — the day after
+  ^ • *mark mastered 8* · *my progress*
+  ^ • *status* · *show publications* · *generate anki deck* · *cost*
+  ^ \n📖 Full guide: SiYuan → Life → *🎙️ Gid — Preparasyon Diskou*
+  - 📚 *TalkPrep — wout la, nan lòd:*
+  ^ \n• *prepare diskou 75 pou 2026-12-27* — kòmanse yon diskou pou dimanch li
+  ^ • *itilize diskou 75* — diskou w ap travay sou li
+  ^ • *mete fil wouj …* — mesaj santral ou nan yon fraz, ak mo pa w
+  ^ • *leson 8 12* — youn oswa de leson pou w travay (8-45 pou yon sou-pwen)
+  ^ • ekri bouyon w nan SiYuan, oswa *ekri seksyon 1 …* depi isit la
+  ^ • *defi seksyon 1* — antrenè a poze kesyon sou mo PA W; li pa janm ekri yo
+  ^ • *repons 2 …* — repons ou alekri pou dezyèm kesyon ki rete a
+  ^ • *evalye diskou* — 20 leson bwochi a, ak sa pou w travay; pa gen nòt
+  ^ • *nòt* — sa dènye evalyasyon an jwenn, leson pa leson
+  ^ • *repete* — konsèy; apre sa voye yon NÒT VOKAL: li kenbe kòm yon take pati w ap travay la (*rekòdman* bay lis la, *koute pati 2* fè w tande youn); apre yon repetisyon tout diskou a, *fin repete wi non*: èske w te leve je w plis pase w te bese yo, èske chak pati te kòmanse nan minit li
+  ^ • *ekspòte* — maniskri w, apre yon vrè repetisyon
+  ^ • *modèl seksyon 1* — tèks modèl la, an dènye, apre yon defi ou fin reponn
+  ^ • *bilan sa k te mache | sa k pa t mache | yon sèl bagay la* — jou apre a
+  ^ • *metrize 8* · *pwogrè m*
+  ^ • *estati* · *piblikasyon* · *kat anki* · *depans*
+  ^ \n📖 Gid konplè: SiYuan → Life → *🎙️ Gid — Preparasyon Diskou*
 
   // ── Status / My Talks ──────────────────────────────────────
   // NOTE: Multi-word alternation triggers (e.g. (show|montre) (talks|diskou))
@@ -175,14 +173,20 @@
   + list topics *
   - <call>list_topics <star></call>
 
-  + (topics|sijè) [in|nan] *
+  + (topics|sijè) (in|nan) *
+  - <call>list_topics <star3></call>
+
+  + (topics|sijè) *
   - <call>list_topics <star2></call>
 
-  + (what|ki|kisa) sijè [in|nan] *
-  - <call>list_topics <star></call>
-
-  + (show|montre) (topics|sijè) [in|nan] *
+  + (what|ki|kisa) sijè (in|nan) *
   - <call>list_topics <star3></call>
+
+  + (what|ki|kisa) sijè *
+  - <call>list_topics <star2></call>
+
+  + (show|montre) (topics|sijè) (in|nan) *
+  - <call>list_topics <star4></call>
 
   + (show|montre) (topics|sijè) *
   - <call>list_topics <star3></call>
@@ -241,7 +245,10 @@
   + (import|enpòte|pote) *
   - <call>import_talk <star2></call>
 
-  + (start|kòmanse) [a] [new|nouvo] (talk|diskou) [about|sou] *
+  + (start|kòmanse) (talk|diskou) (about|sou) *
+  - <call>import_talk <star4></call>
+
+  + (start|kòmanse) (talk|diskou) *
   - <call>import_talk <star3></call>
 
   // ── Select / Switch Talk ───────────────────────────────────
@@ -278,28 +285,63 @@
   - <call>set_golden_thread <star2></call>
 
   // ── Challenge Section (Socratic coaching on YOUR draft) ────
-  + (challenge|defi|konteste|kesyone) [section|seksyon] *
+  + (challenge|defi|konteste|kesyone) (section|seksyon) *
+  - <call>challenge_section <star3></call>
+
+  + (challenge|defi|konteste|kesyone) *
   - <call>challenge_section <star2></call>
 
-  // ── Develop Section ────────────────────────────────────────
-  + (develop|devlope) [section|seksyon] *
-  - <call>develop_section <star2></call>
+  // ── The loop: start, focus, draft, answer, model ──────────────
+  + prepare (talk|diskou) # (for|pou) *
+  - <call>prepare_talk <star2> <star4></call>
 
-  + (write|ekri) [section|seksyon] *
-  - <call>develop_section <star2></call>
+  + prepare (talk|diskou) #
+  - <call>prepare_talk <star2></call>
 
-  + (generate|jenere) [section|seksyon] *
-  - <call>develop_section <star2></call>
+  + (set|mete) (focus|leson) *
+  - <call>set_focus <star3></call>
+
+  + (focus|leson) *
+  - <call>set_focus <star2></call>
+
+  + (focus|leson)
+  - <call>set_focus</call>
+
+  // the words after "section" start with the part (a number or a word of its title); the
+  // tool reads the first word as the part and the rest as the draft
+  + (draft|ekri) (section|seksyon) *
+  - <call>draft_section <star3></call>
+
+  + (draft|ekri) # *
+  - <call>draft_section <star2> <star3></call>
+
+  + (answer|repons) (section|seksyon) # # *
+  - <call>answer_challenge <star3> <star4> <star5></call>
+
+  + (answer|repons) # *
+  - <call>answer_challenge - <star2> <star3></call>
+
+  + (model|modèl) (section|seksyon) *
+  - <call>model_section <star3></call>
+
+  + (model|modèl) #
+  - <call>model_section <star2></call>
 
   // ── Evaluate Talk ──────────────────────────────────────────
-  + (evaluate|evalye) [talk|diskou]
+  + (evaluate|evalye) (talk|diskou)
   - <call>evaluate_talk</call>
 
-  + (evaluate|evalye) [my] (talk|diskou)
+  + (evaluate|evalye) (talk|diskou) *
   - <call>evaluate_talk</call>
 
-  + (scores|score|results|rezilta|nòt) [for|pou] *
-  - <call>get_evaluation_scores <star2></call>
+  + (evaluate|evalye) my (talk|diskou)
+  - <call>evaluate_talk</call>
+
+  + (evaluate|evalye)
+  - <call>evaluate_talk</call>
+
+  + (scores|score|results|rezilta|nòt) (for|pou) *
+  - <call>get_evaluation_scores <star3></call>
 
   + (scores|score|results|rezilta|nòt)
   - <call>get_evaluation_scores</call>
@@ -311,8 +353,35 @@
   + (rehearsal|rehearse|practice|repete|pratike|repetisyon)
   - <call>rehearsal_cue</call>
 
-  + (cues|coaching|tips|konsèy) [for|pou] *
-  - <call>rehearsal_cue <star2></call>
+  + (cues|coaching|tips|konsèy) (for|pou) *
+  - <call>rehearsal_cue <star3></call>
+
+  + (cues|coaching|tips|konsèy)
+  - <call>rehearsal_cue</call>
+
+  // ── After a full run: the book's two questions, yes or no ───────
+  + (run|fin repete) *
+  - <call>self_rate <star2></call>
+
+  // an older habit: a rating gets the two questions instead
+  + (rate|bay nòt) *
+  - <call>self_rate <star2></call>
+
+  // ── After the talk: the debrief, the mastery marks, the progress ─
+  + (debrief|bilan) *
+  - <call>debrief_talk <star2></call>
+
+  + (debrief|bilan)
+  - <call>debrief_talk</call>
+
+  + mark mastered #
+  - <call>mark_mastered <star></call>
+
+  + (mastered|metrize) #
+  - <call>mark_mastered <star2></call>
+
+  + (my progress|progress|pwogrè m|pwogrè mwen|pwogre m|pwogre mwen)
+  - <call>my_progress</call>
 
   // ── Export ─────────────────────────────────────────────────
   + (export|ekspòte|enprime|maniskri) *
@@ -325,16 +394,22 @@
   + (cost|usage|tokens|depans|konsomasyon)
   @ show cost
 
-  + how much [have i spent]
+  + how much have i spent
   @ show cost
 
-  + konbyen [mwen] depanse
+  + how much
+  @ show cost
+
+  + konbyen depanse
   @ show cost
 
   + konbyen mwen depanse
   @ show cost
 
-  + (what|ki|kisa) depans [mwen]
+  + (what|ki|kisa) depans
+  @ show cost
+
+  + (what|ki|kisa) depans mwen
   @ show cost
 
   + show cost

@@ -33,113 +33,76 @@ SESSION.headers["Content-Type"] = "application/json"
 TALKPREP_BRAIN = """\
 # TalkPrep Brain
 
-Edit the rivescript blocks below to update the TalkPrep intent triggers.
-Save the document — the rivebot siyuan_sync watcher will reload automatically.
+The live brain is data/brains/talkprep.rive in the rivebot repository; this document is a seed
+for a notebook-kept copy. Every verb is reachable at any time: the gates of the loop (the one
+line before a challenge, a draft before a challenge, an answered round before the model text,
+an evaluation before the cues, a real rehearsal before the export, the Sunday before the
+debrief) are kept by the gateway's tools, never by RiveScript topics.
 
 ```rivescript
 ! version = 2.0
 
-// ── Stage 0: Always available ──────────────────────────────────────
 > topic random
 
   + help
-  - 📚 *TalkPrep commands:*\\n\\n• *show my talks* — list imports\\n• *status* — progress summary\\n• *show publications* — browse sources\\n• *import talk [topic]* — start a talk\\n• *develop section [name]* — AI-write a section\\n• *evaluate talk* — score your talk\\n• *rehearsal* — delivery coaching\\n• *export* — final manuscript\\n• *cost* — token usage
+  - 📚 *TalkPrep, the loop in order:* prepare talk 75 for 2026-12-27 · use talk 75 · set golden thread … · set focus 8 12 · draft section 1 … · challenge section 1 · answer 2 … · evaluate talk · scores · rehearsal (then a voice note; after a full run, run yes no) · export · model section 1 · debrief what worked | what did not | the one thing · mark mastered 8 · my progress
 
   + what can you do
   @ help
 
-  + status
+  + (status|my talks)
   - <call>talkmaster_status</call>
 
-  + show [my] talks
-  - <call>talkmaster_status</call>
+  + prepare talk # for *
+  - <call>prepare_talk <star1> <star2></call>
 
-  + show [my] talk
-  - <call>talkmaster_status</call>
+  + use talk *
+  - <call>select_active_talk <star></call>
 
-  + show talk my
-  - <call>talkmaster_status</call>
+  + set golden thread *
+  - <call>set_golden_thread <star></call>
 
-  + list [my] talks
-  - <call>talkmaster_status</call>
+  + set focus *
+  - <call>set_focus <star></call>
 
-  + my talks
-  - <call>talkmaster_status</call>
+  + draft section # *
+  - <call>draft_section <star1> <star2></call>
 
-  + show publications
-  - <call>list_publications</call>
+  + challenge section *
+  - <call>challenge_section <star></call>
 
-  + list publications
-  - <call>list_publications</call>
+  + answer # *
+  - <call>answer_challenge - <star1> <star2></call>
 
-  + (cost|usage|tokens)
-  - <call>cost_report</call>
+  + model section *
+  - <call>model_section <star></call>
+
+  + evaluate talk
+  - <call>evaluate_talk</call>
+
+  + scores
+  - <call>get_evaluation_scores</call>
+
+  + rehearsal
+  - <call>rehearsal_cue</call>
+
+  + run *
+  - <call>self_rate <star></call>
+
+  + export
+  - <call>export_talk_summary</call>
+
+  + debrief *
+  - <call>debrief_talk <star></call>
+
+  + mark mastered #
+  - <call>mark_mastered <star></call>
+
+  + my progress
+  - <call>my_progress</call>
 
   + *
   - {{ai_fallback}}
-
-< topic
-
-// ── Stage 1: Import ────────────────────────────────────────────────
-> topic stage_1 inherits random
-
-  + import talk *
-  - <call>import_talk <star></call>
-
-  + start [a] [new] talk [about] *
-  - <call>import_talk <star></call>
-
-  + select talk *
-  - <call>select_active_talk <star></call>
-
-< topic
-
-// ── Stage 2: Revision ──────────────────────────────────────────────
-> topic stage_2 inherits stage_1
-
-  + (create|new) revision *
-  - <call>create_revision <star></call>
-
-  + revise *
-  - <call>create_revision <star></call>
-
-< topic
-
-// ── Stage 3: Development ───────────────────────────────────────────
-> topic stage_3 inherits stage_2
-
-  + develop [section] *
-  - <call>develop_section <star></call>
-
-  + write [section] *
-  - <call>develop_section <star></call>
-
-< topic
-
-// ── Stage 4: Evaluation ────────────────────────────────────────────
-> topic stage_4 inherits stage_3
-
-  + evaluate [my] talk
-  - <call>evaluate_talk</call>
-
-  + (scores|results)
-  - <call>get_evaluation_scores</call>
-
-< topic
-
-// ── Stage 5: Rehearsal ─────────────────────────────────────────────
-> topic stage_5 inherits stage_4
-
-  + (rehearsal|rehearse|practice) [*]
-  - <call>rehearsal_cue <star></call>
-
-< topic
-
-// ── Stage 6: Export ────────────────────────────────────────────────
-> topic stage_6 inherits stage_5
-
-  + (export|manuscript|final) [*]
-  - <call>export_talk_summary <star></call>
 
 < topic
 ```

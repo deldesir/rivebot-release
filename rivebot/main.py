@@ -1,5 +1,6 @@
 """FastAPI entry point for the RiveScript brain service."""
 
+import asyncio
 from contextlib import asynccontextmanager
 from typing import Optional
 
@@ -17,15 +18,30 @@ from . import siyuan_sync
 
 # ── Lifespan (replaces deprecated @app.on_event) ─────────────────────────────
 
+async def _resync_plugins(every: float = 15.0, rounds: int = 40) -> None:
+    """The gateway's plugin manifest, fetched again until it answers: a joint restart starts
+    the router before the gateway listens. The brains are rebuilt once it does."""
+    for _ in range(rounds):
+        await asyncio.sleep(every)
+        if await asyncio.to_thread(engine.sync_plugins, 1):
+            await asyncio.to_thread(engine.reload_all)
+            logger.info("[engine] Plugin manifest reached on retry; brains reloaded with the plugin triggers")
+            return
+    logger.warning("[engine] Plugin manifest unreachable for ten minutes; brains run without plugin triggers until the next reload")
+
+
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     """Load all brain engines and start file watchers on startup."""
     logger.info("Starting rivebot service...")
     engine.reload_all()
+    resync = asyncio.create_task(_resync_plugins()) if not engine.plugins_synced() else None
     observer = siyuan_sync.start_watchers()
     yield
     # Graceful shutdown
     logger.info("Stopping rivebot service...")
+    if resync:
+        resync.cancel()
     observer.stop()
     observer.join()
 
@@ -39,12 +55,6 @@ class MatchRequest(BaseModel):
     message: str
     persona: str
     user: str = "user"
-
-
-class SetTopicRequest(BaseModel):
-    persona: str
-    user: str
-    topic: str
 
 
 class SetVarRequest(BaseModel):
@@ -153,47 +163,6 @@ async def set_vars(req: SetVarsRequest) -> dict:
         if not ok:
             raise HTTPException(status_code=404, detail=f"No brain for persona '{req.persona}'")
     return {"ok": True, "persona": req.persona, "user": req.user, "vars": req.vars}
-
-
-@app.post("/set-topic")
-async def set_topic(req: SetTopicRequest) -> dict:
-    """
-    Set the active RiveScript topic for a user within a persona's brain.
-
-    This advances the user through the TalkPrep staged workflow:
-      random → stage_1 → stage_2 → stage_3 → stage_4 → stage_5 → stage_6
-
-    Called by the AI Gateway when a workflow stage is completed, so that
-    subsequent RiveScript matches use the appropriate stage-locked triggers.
-
-    Example:
-        POST /set-topic {"persona":"talkprep","user":"+509","topic":"stage_3"}
-    """
-    rs = engine.get_engine(req.persona)
-    if rs is None:
-        raise HTTPException(status_code=404, detail=f"No brain for persona '{req.persona}'")
-
-    # Validate topic is actually defined in the brain
-    known_topics = list(getattr(rs, "_topics", {}).keys())
-    if req.topic not in known_topics:
-        raise HTTPException(
-            status_code=400,
-            detail=f"Topic '{req.topic}' not found in brain '{req.persona}'. "
-                   f"Available: {known_topics}",
-        )
-
-    # Forward-only guard: never regress to an earlier stage
-    _ORDER = ["random", "stage_1", "stage_2", "stage_3", "stage_4", "stage_5", "stage_6"]
-    current = rs.get_uservar(req.user, "topic") or "random"
-    curr_idx = _ORDER.index(current) if current in _ORDER else 0
-    next_idx = _ORDER.index(req.topic) if req.topic in _ORDER else 0
-    if next_idx <= curr_idx:
-        logger.info(f"[topic] {req.persona}:{req.user} — already at {current}, not regressing to {req.topic}")
-        return {"ok": False, "user": req.user, "topic": current, "reason": f"Already at {current}"}
-
-    rs.set_uservar(req.user, "topic", req.topic)
-    logger.info(f"[topic] {req.persona}:{req.user} → {req.topic}")
-    return {"ok": True, "user": req.user, "topic": req.topic}
 
 
 @app.post("/reload")

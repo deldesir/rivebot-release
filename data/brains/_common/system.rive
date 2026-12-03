@@ -43,11 +43,23 @@
 + sysadmin health
 - <call>macro_health</call>
 
-// F-9: Near-miss fuzzy patterns for common typos
-+ [*] sysadmin reload [*]
+// F-9: the commands inside a longer line (spelled out: a trigger holding `[...]` never matches)
++ * sysadmin reload
 - <call>macro_reload</call>
 
-+ [*] sysadmin health [*]
++ sysadmin reload *
+- <call>macro_reload</call>
+
++ * sysadmin reload *
+- <call>macro_reload</call>
+
++ * sysadmin health
+- <call>macro_health</call>
+
++ sysadmin health *
+- <call>macro_health</call>
+
++ * sysadmin health *
 - <call>macro_health</call>
 
 + sysadmin skills

@@ -85,12 +85,44 @@ def _load_directory(rs: RiveScript, directory: Path) -> int:
 import httpx
 import os
 
+# The gateway's plugin manifest, fetched once per reload and kept: the triggers it adds to every
+# brain, and whether it has ever been reached (a joint restart starts the router before the
+# gateway listens; main.py retries in the background until it answers).
+_PLUGIN_RIVE: Optional[str] = None
+_PLUGINS_SYNCED = False
+MANIFEST_ATTEMPTS = int(os.getenv("RIVEBOT_MANIFEST_ATTEMPTS", "6"))
+MANIFEST_RETRY_SECONDS = float(os.getenv("RIVEBOT_MANIFEST_RETRY_SECONDS", "2"))
+
+
+def plugins_synced() -> bool:
+    """Whether the gateway's plugin manifest has been merged since this process started."""
+    return _PLUGINS_SYNCED
+
+
+def sync_plugins(attempts: int = 1, delay: float = MANIFEST_RETRY_SECONDS) -> bool:
+    """Fetch the gateway's plugin manifest and merge it, trying `attempts` times `delay` seconds
+    apart. True once merged; False when the gateway never answered (the brains then load
+    without the plugin triggers, and keep whatever was merged before)."""
+    global _PLUGIN_RIVE, _PLUGINS_SYNCED
+    for attempt in range(max(1, attempts)):
+        ok, rive = _fetch_plugin_manifest()
+        if ok:
+            _PLUGIN_RIVE, _PLUGINS_SYNCED = rive, True
+            return True
+        if attempt + 1 < attempts:
+            time.sleep(delay)
+    return False
+
+
 def _sync_plugin_manifest():
-    """Fetch plugin manifest from Gateway and update macro_bridge whitelists.
-    
-    Uses atomic reference swapping to avoid race conditions with concurrent
-    call_macro invocations.
-    """
+    """Kept for callers that expect the plugin triggers back: one fetch, the cached text."""
+    sync_plugins(attempts=1)
+    return _PLUGIN_RIVE
+
+
+def _fetch_plugin_manifest() -> tuple[bool, Optional[str]]:
+    """One fetch of the manifest; on success the whitelists are swapped atomically and the
+    plugin triggers returned as RiveScript text (None when there are none)."""
     gateway_url = os.getenv("RIVEBOT_GATEWAY_URL", "http://localhost:8086")
     gateway_key = os.getenv("GATEWAY_INTERNAL_KEY", "")
     
@@ -103,7 +135,7 @@ def _sync_plugin_manifest():
         )
         if resp.status_code != 200:
             logger.warning(f"[engine] Manifest fetch failed: {resp.status_code}")
-            return None
+            return False, None
         
         manifest = resp.json().get("plugins", [])
         
@@ -137,11 +169,11 @@ def _sync_plugin_manifest():
         mb.ADMIN_MACROS = mb.ADMIN_MACROS | new_admin
         
         logger.info(f"[engine] Merged {len(manifest)} plugins into macro_bridge")
-        return "\n".join(rive_lines) if rive_lines else None
+        return True, ("\n".join(rive_lines) if rive_lines else None)
         
     except Exception as e:
         logger.error(f"[engine] Failed to load plugin manifest: {e}")
-        return None
+        return False, None
 
 def _build_engine(persona: str) -> Optional[RiveScript]:
     """Load and compile a RiveScript engine for a persona."""
@@ -163,10 +195,9 @@ def _build_engine(persona: str) -> Optional[RiveScript]:
     # 2. Load common conversation triggers
     common = _load_directory(rs, BRAINS_DIR / "_common")
 
-    # 2b. Load dynamically generated plugin triggers
-    plugin_rive = _sync_plugin_manifest()
-    if plugin_rive:
-        rs.stream(plugin_rive)
+    # 2b. The plugin triggers the gateway's manifest gave us (fetched once per reload)
+    if _PLUGIN_RIVE:
+        rs.stream(_PLUGIN_RIVE)
 
     # 3. Load persona-specific brain
     rs.stream(brain_file.read_text())
@@ -200,10 +231,12 @@ def get_engine(persona: str) -> Optional[RiveScript]:
 
 
 def reload_all() -> dict[str, bool]:
-    """Reload all known persona engines. Returns status per persona."""
+    """Reload all known persona engines. Returns status per persona. The gateway's plugin
+    manifest is fetched once first, with retries until it has been reached once."""
     results = {}
     from . import fuzzy
     fuzzy.forget()                      # trigger lists are rebuilt from the new brains
+    sync_plugins(attempts=1 if _PLUGINS_SYNCED else MANIFEST_ATTEMPTS)
     for f in BRAINS_DIR.glob("*.rive"):
         persona = f.stem
         results[persona] = load_persona(persona)

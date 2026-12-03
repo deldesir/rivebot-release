@@ -47,28 +47,37 @@ ALLOWED_MACROS: dict[str, str] = {
     "retail_customer":       "/v1/tools/retail_customer",
     "retail_shifts":         "/v1/tools/retail_shifts",
     "retail_top_items":      "/v1/tools/retail_top_items",
-    # TalkPrep — Stage 0
+    # TalkPrep: the loop (every gate is kept by the gateway's tools)
     "get_talkprep_help":     "/v1/tools/get_talkprep_help",
     "talkmaster_status":     "/v1/tools/talkmaster_status",
     "cost_report":           "/v1/tools/cost_report",
-    # TalkPrep — Stage 1
     "list_publications":     "/v1/tools/list_publications",
     "list_topics":           "/v1/tools/list_topics",
     "import_talk":           "/v1/tools/import_talk",
     "select_active_talk":    "/v1/tools/select_active_talk",
-    # TalkPrep — Stage 2
+    "prepare_talk":          "/v1/tools/prepare_talk",
     "create_revision":       "/v1/tools/create_revision",
-    # TalkPrep — Stage 3
-    "challenge_section":     "/v1/tools/challenge_section",
-    "develop_section":       "/v1/tools/develop_section",
-    # TalkPrep — Stage 4
     "set_golden_thread":     "/v1/tools/set_golden_thread",
+    "set_focus":             "/v1/tools/set_focus",
+    "draft_section":         "/v1/tools/draft_section",
+    "challenge_section":     "/v1/tools/challenge_section",
+    "answer_challenge":      "/v1/tools/answer_challenge",
+    "model_section":         "/v1/tools/model_section",
     "evaluate_talk":         "/v1/tools/evaluate_talk",
     "get_evaluation_scores": "/v1/tools/get_evaluation_scores",
-    # TalkPrep — Stage 5
     "rehearsal_cue":         "/v1/tools/rehearsal_cue",
-    # TalkPrep — Stage 6
+    "self_rate":             "/v1/tools/self_rate",
     "export_talk_summary":   "/v1/tools/export_talk_summary",
+    "debrief_talk":          "/v1/tools/debrief_talk",
+    "mark_mastered":         "/v1/tools/mark_mastered",
+    "my_progress":           "/v1/tools/my_progress",
+    # The Social Code deck (the gateway's deck tools; the social-code brain calls nothing else)
+    "deck_help":             "/v1/tools/deck_help",
+    "deck_book":             "/v1/tools/deck_book",
+    "deck_module":           "/v1/tools/deck_module",
+    "deck_card":             "/v1/tools/deck_card",
+    "deck_answer":           "/v1/tools/deck_answer",
+    "deck_score":            "/v1/tools/deck_score",
     # Study Tools
     "generate_anki_deck":    "/v1/tools/generate_anki_deck",
     "push_to_siyuan":        "/v1/tools/push_to_siyuan",
@@ -95,6 +104,8 @@ ALLOWED_MACROS: dict[str, str] = {
     # Operator closes an ICT request ticket by number — in ADMIN_MACROS below, and
     # the gateway keeps the tool in its operator-only `config` toolset.
     "macro_ict_close":       "/v1/tools/ict_close",
+    # Operator approves, refuses or lists the directory line's credit requests — in ADMIN_MACROS below.
+    "macro_ict_credit":      "/v1/tools/ict_credit",
     "macro_contact_check":   "/v1/tools/contact_check",
     # ── System operations (ADR-011 migration) ────────────────────
     # User-self (T3, NOT in ADMIN_MACROS)
@@ -178,8 +189,8 @@ ADMIN_MACROS: set[str] = {
     "macro_global", "macro_label",
     # Contact directory: deliver pending updates to every member now
     "macro_sync_push",
-    # ICT requests: close a ticket
-    "macro_ict_close",
+    # ICT requests: close a ticket; approve, refuse or list credit requests
+    "macro_ict_close", "macro_ict_credit",
     # Contact directory: data-quality report by email
     "macro_contact_check",
     # Organized admin reports (ADR-012) — sensitive aggregate data
@@ -425,30 +436,6 @@ def call_macro_sync(name: str, args: str, user_id: str = "user",
         return f"⚠️ Error: {e}"
 
 
-# ── Stage transitions ─────────────────────────────────────────────────────────
-# Maps the tool name that *completes* a stage → the topic the user moves into.
-# Applied atomically after a successful macro call via MacroBridgeHandler.call().
-
-STAGE_TRANSITIONS: dict[str, str] = {
-    # Completing Stage 1 (talk imported or selected)
-    "import_talk":        "stage_1",
-    "select_active_talk": "stage_1",
-    # Completing Stage 2 (revision created)
-    "create_revision":    "stage_2",
-    # Completing Stage 3 (drafting / coaching)
-    "challenge_section":  "stage_3",
-    "develop_section":    "stage_3",
-    # Completing Stage 4 setup (golden thread declared)
-    "set_golden_thread":  "stage_3",
-    # Completing Stage 4 (evaluation run)
-    "evaluate_talk":      "stage_4",
-    # Completing Stage 5 (rehearsal started)
-    "rehearsal_cue":      "stage_5",
-    # Completing Stage 6 (export)
-    "export_talk_summary":"stage_6",
-}
-
-
 # Context update markers that tools embed in their response text.
 # Format: {{set:<var>:<value>}} — parsed and stripped before returning to user.
 import re as _re
@@ -481,17 +468,4 @@ class MacroBridgeHandler:
         result = call_macro_sync(name, " ".join(args), user, context)
 
         # Parse and apply context update markers from tool response
-        result = _parse_context_updates(result, rs, user)
-
-        # Advance the user's workflow topic if this macro completed a stage.
-        if name in STAGE_TRANSITIONS and not result.startswith("⚠️") and not result.startswith("⏱️"):
-            next_topic = STAGE_TRANSITIONS[name]
-            current = rs.get_uservar(user, "topic") or "random"
-            _ORDER = ["random", "stage_1", "stage_2", "stage_3", "stage_4", "stage_5", "stage_6"]
-            curr_idx = _ORDER.index(current) if current in _ORDER else 0
-            next_idx = _ORDER.index(next_topic) if next_topic in _ORDER else 0
-            if next_idx > curr_idx:
-                rs.set_uservar(user, "topic", next_topic)
-                logger.info(f"[stage] {user}: {current} → {next_topic}")
-
-        return result
+        return _parse_context_updates(result, rs, user)

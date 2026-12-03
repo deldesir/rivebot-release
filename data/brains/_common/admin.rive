@@ -58,22 +58,41 @@
 // When tapped, WhatsApp sends the literal text "ops menu" → RiveBot
 // matches it above → fires start_crm_ops. Zero LLM involvement.
 
-+ [*] how [*] crm [*]
+// Spelled out without optionals: in rivescript-python 1.15 a trigger holding `[...]` never matches.
++ how (crm|ops)
 - <call>send_crm_help</call>
 
-+ [*] how [*] ops [*]
++ how (crm|ops) *
 - <call>send_crm_help</call>
 
-+ [*] admin [*] access [*]
++ how * (crm|ops)
 - <call>send_crm_help</call>
 
-+ [*] admin [*] menu [*]
++ how * (crm|ops) *
 - <call>send_crm_help</call>
 
-+ [*] how [*] manage [*] contact [*]
++ admin (access|menu)
 - <call>send_crm_help</call>
 
-+ [*] how [*] manage [*] workspace [*]
++ admin (access|menu) *
+- <call>send_crm_help</call>
+
++ admin * (access|menu)
+- <call>send_crm_help</call>
+
++ admin * (access|menu) *
+- <call>send_crm_help</call>
+
++ how * manage (contact|contacts|workspace)
+- <call>send_crm_help</call>
+
++ how * manage (contact|contacts|workspace) *
+- <call>send_crm_help</call>
+
++ how * manage * (contact|contacts|workspace)
+- <call>send_crm_help</call>
+
++ how * manage * (contact|contacts|workspace) *
 - <call>send_crm_help</call>
 
 // ── Static Help Command (ADR-011 Finding 4) ──────────────────────
