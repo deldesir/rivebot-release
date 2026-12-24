@@ -2,7 +2,7 @@
 
 A standalone [RiveScript](https://www.rivescript.com/) brain engine that
 provides **deterministic intent matching** ahead of LLM invocation in the
-[IIAB AI Gateway](https://github.com/deldesir/gateway). Known intents get a
+[IIAB AI Gateway](https://github.com/deldesir/gateway-release). Known intents get a
 scripted reply for zero LLM tokens; everything else falls through to the agent.
 
 ```
